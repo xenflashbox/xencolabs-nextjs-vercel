@@ -168,21 +168,20 @@ function categorySlugsOf(article: Article): string[] {
     .filter(Boolean) as string[]
 }
 
+// null means the CMS answered and has no such published article. A CMS failure throws:
+// returning null there makes the page call notFound(), and the 404 is cached for a live article.
 export async function getArticleBySlug(slug: string): Promise<Article | null> {
-  try {
-    const params: Record<string, string> = {
-      "where[slug][equals]": slug,
-      "where[status][equals]": "published",
-      "where[site.slug][equals]": SITE_SLUG,
-      depth: "2",
-      limit: "1",
-      sort: "-publishedAt",
-    }
-    const data = await fetchJSON<PayloadListResponse<Article>>("/api/articles", params, 60)
-    return data.docs?.[0] || null
-  } catch {
-    return null
+  const params: Record<string, string> = {
+    "where[slug][equals]": slug,
+    "where[status][equals]": "published",
+    "where[site.slug][equals]": SITE_SLUG,
+    depth: "2",
+    limit: "1",
+    sort: "-publishedAt",
   }
+  const data = await fetchJSON<PayloadListResponse<Article>>("/api/articles", params, 60)
+  if (!Array.isArray(data?.docs)) throw new Error("Payload returned no docs array")
+  return data.docs[0] || null
 }
 
 /** Fetch all published Xenco Labs articles for the archive and sitemap. */
