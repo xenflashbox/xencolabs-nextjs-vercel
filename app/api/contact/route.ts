@@ -138,7 +138,7 @@ export async function POST(request: NextRequest) {
   try {
     const sql = neon(databaseUrl);
     const rows = (await sql`
-      INSERT INTO xl_contact_submissions (
+      INSERT INTO public.xl_contact_submissions (
         first_name, last_name, email, email_normalized, phone_e164, phone_as_entered, message,
         sms_transactional_consent, sms_marketing_consent, consent_version,
         transactional_consent_text, marketing_consent_text,
