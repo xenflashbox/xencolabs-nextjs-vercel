@@ -4,7 +4,7 @@ import { A, List, P, PolicyPage, PolicySection, PolicySub } from '@/components/l
 import { COMPANY, COMPANY_ADDRESS_LINE, POLICIES_EFFECTIVE_DATE } from '@/lib/legal/company';
 
 export const metadata = {
-  title: 'Terms and Conditions - Xenco Labs',
+  title: 'Terms & Conditions - Xenco Labs',
   description: `${COMPANY.legalName} terms and conditions, including SMS messaging program terms, use of our website and services, and third-party integrations.`,
   alternates: { canonical: '/terms' },
 };
@@ -16,11 +16,11 @@ export default function TermsPage() {
   return (
     <MarketingLayout>
       <PolicyPage
-        title="Terms and Conditions"
+        title="Terms & Conditions"
         effectiveDate={POLICIES_EFFECTIVE_DATE}
         intro={<p className="text-lg font-semibold text-center mb-12">{N}</p>}
       >
-        <PolicySection id="sms" title="SMS Messaging Terms & Compliance">
+        <PolicySection id="sms" title="SMS Terms">
           <P>
             <strong>1. Program Description:</strong> This messaging program sends transactional and service-related
             messages to customers who have contacted {N} through our website at <A href={SITE}>{SITE}</A>, including the

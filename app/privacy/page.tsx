@@ -22,6 +22,12 @@ export default function PrivacyPage() {
             <p className="text-lg font-semibold mb-1">{N}</p>
             <h2 className="text-xl font-bold mb-3">Important Notice Regarding Text Messaging Data</h2>
             <P>
+              <strong>
+                We do not sell or share your SMS opt-in data or personal information with third parties for marketing
+                purposes.
+              </strong>
+            </P>
+            <P>
               {N} does not share customer opt-in information, including phone numbers and consent records, with any
               affiliates or third parties for marketing, promotional, or any other purposes unrelated to providing our
               direct services. All text messaging originator opt-in data is kept strictly confidential.
