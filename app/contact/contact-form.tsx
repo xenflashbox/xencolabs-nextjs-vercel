@@ -28,6 +28,9 @@ export function ContactForm() {
   const turnstileToken = useRef('');
   const turnstileEl = useRef<HTMLDivElement>(null);
   const turnstileRendered = useRef(false);
+  const turnstileWidgetId = useRef<string | null>(null);
+  // Submit stays disabled until Cloudflare issues a token; the server rejects submissions without one.
+  const [verified, setVerified] = useState(!TURNSTILE_SITE_KEY);
 
   useEffect(() => {
     let active = true;
@@ -48,12 +51,21 @@ export function ContactForm() {
     const render = () => {
       if (turnstileRendered.current || !w.turnstile || !turnstileEl.current) return;
       turnstileRendered.current = true;
-      w.turnstile.render(turnstileEl.current, {
+      turnstileWidgetId.current = w.turnstile.render(turnstileEl.current, {
         sitekey: TURNSTILE_SITE_KEY,
         theme: 'light',
-        callback: (t) => (turnstileToken.current = t),
-        'expired-callback': () => (turnstileToken.current = ''),
-        'error-callback': () => (turnstileToken.current = ''),
+        callback: (t) => {
+          turnstileToken.current = t;
+          setVerified(true);
+        },
+        'expired-callback': () => {
+          turnstileToken.current = '';
+          setVerified(false);
+        },
+        'error-callback': () => {
+          turnstileToken.current = '';
+          setVerified(false);
+        },
       });
     };
     if (w.turnstile) return render();
@@ -71,8 +83,22 @@ export function ContactForm() {
   const set = (k: keyof typeof v) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
     setV((s) => ({ ...s, [k]: e.target.value }));
 
+  /** A Turnstile token is single-use: after any failed attempt, get a fresh one. */
+  function resetTurnstile() {
+    const w = window as unknown as { turnstile?: TurnstileApi };
+    if (!TURNSTILE_SITE_KEY || !w.turnstile || !turnstileWidgetId.current) return;
+    turnstileToken.current = '';
+    setVerified(false);
+    w.turnstile.reset(turnstileWidgetId.current);
+  }
+
   async function submit(e: React.FormEvent) {
     e.preventDefault();
+    if (!verified) {
+      setError('Please complete the verification check above the Submit button.');
+      setStatus('error');
+      return;
+    }
     setStatus('submitting');
     setError('');
     try {
@@ -96,9 +122,11 @@ export function ContactForm() {
       const d = await res.json().catch(() => null);
       setError(d?.error || `Something went wrong. Please email ${COMPANY.email}.`);
       setStatus('error');
+      resetTurnstile();
     } catch {
       setError(`Something went wrong. Please email ${COMPANY.email}.`);
       setStatus('error');
+      resetTurnstile();
     }
   }
 
@@ -172,10 +200,10 @@ export function ContactForm() {
 
       <button
         type="submit"
-        disabled={status === 'submitting'}
+        disabled={status === 'submitting' || !verified}
         className="h-12 w-full rounded-lg bg-[var(--brand-primary)] text-base font-semibold text-white transition hover:bg-[var(--brand-primary-dark)] disabled:opacity-60"
       >
-        {status === 'submitting' ? 'Sending…' : 'Submit'}
+        {status === 'submitting' ? 'Sending…' : verified ? 'Submit' : 'Complete the check above to submit'}
       </button>
     </form>
   );
