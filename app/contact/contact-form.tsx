@@ -21,7 +21,6 @@ export function ContactForm() {
   const [v, setV] = useState({ firstName: '', lastName: '', email: '', phone: '', message: '' });
   const [smsTransactional, setSmsTransactional] = useState(false);
   const [smsMarketing, setSmsMarketing] = useState(false);
-  const [honeypot, setHoneypot] = useState('');
   const [status, setStatus] = useState<'idle' | 'submitting' | 'done' | 'error'>('idle');
   const [error, setError] = useState('');
   const formToken = useRef('');
@@ -110,7 +109,6 @@ export function ContactForm() {
           smsTransactional,
           smsMarketing,
           pageUrl: window.location.pathname,
-          company_url: honeypot,
           formToken: formToken.current,
           turnstileToken: turnstileToken.current,
         }),
@@ -132,17 +130,19 @@ export function ContactForm() {
 
   if (status === 'done') {
     const optedIn = smsTransactional || smsMarketing;
+    const digits = v.phone.replace(/\D/g, '').replace(/^1(?=\d{10}$)/, '');
+    const phoneShown = digits.length === 10 ? `(${digits.slice(0, 3)}) ${digits.slice(3, 6)}-${digits.slice(6)}` : v.phone;
     return (
       <div role="status" className="rounded-2xl border border-gray-200 bg-white p-8 shadow-sm">
         <h2 className="text-2xl font-bold text-gray-900">Thank you, {v.firstName}. We received your message.</h2>
         <p className="mt-3 text-gray-700 leading-relaxed">
           A member of the {COMPANY.legalName} team will follow up shortly at {v.email}
-          {optedIn ? ` or by text at ${v.phone}` : ''}.
+          {optedIn ? ` or by text at ${phoneShown}` : ''}.
         </p>
         {optedIn ? (
           <p className="mt-3 text-sm text-gray-600 leading-relaxed">
             You opted in to {smsTransactional && smsMarketing ? 'transactional and marketing' : smsTransactional ? 'transactional' : 'marketing'} text
-            messages from {COMPANY.legalName}. Message frequency may vary. Message and data rates may apply. Reply HELP
+            messages from {COMPANY.legalName} Message frequency may vary. Message and data rates may apply. Reply HELP
             for help or STOP to opt out at any time.
           </p>
         ) : null}
@@ -173,14 +173,6 @@ export function ContactForm() {
           <label htmlFor="c-message" className={label}>How can we help? <span className="font-normal text-gray-500">(optional)</span></label>
           <textarea id="c-message" name="message" rows={4} maxLength={2000} value={v.message} onChange={set('message')} className={`${field} h-auto py-3`} />
         </div>
-      </div>
-
-      {/* Honeypot: hidden from people and assistive tech; bots fill it. */}
-      <div aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
-        <label>
-          Company website
-          <input tabIndex={-1} autoComplete="off" value={honeypot} onChange={(e) => setHoneypot(e.target.value)} name="company_url" />
-        </label>
       </div>
 
       <SmsConsentFields

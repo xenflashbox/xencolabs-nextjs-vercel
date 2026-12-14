@@ -84,11 +84,6 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Invalid request.' }, { status: 400 });
   }
 
-  // Honeypot: real users never see or fill this field. Silent success, nothing stored.
-  if (typeof body.company_url === 'string' && body.company_url.trim() !== '') {
-    return NextResponse.json({ ok: true }, { status: 201 });
-  }
-
   const parsed = schema.safeParse(body);
   if (!parsed.success) {
     return NextResponse.json(
