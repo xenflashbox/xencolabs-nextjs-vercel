@@ -156,6 +156,7 @@ const isPublicRoute = createRouteMatcher([
   '/api/website-intake',
   '/advisory',
   '/api/advisory-briefing',
+  '/api/contact', // public contact form + A2P SMS consent record
   '/api/form-token',
   '/sitemap.xml',
   '/robots.txt',
