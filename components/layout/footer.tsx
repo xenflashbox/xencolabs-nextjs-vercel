@@ -1,5 +1,6 @@
 import React from 'react'
 import Link from 'next/link'
+import { COMPANY } from '@/lib/legal/company'
 
 export function Footer() {
   return (
@@ -18,6 +19,17 @@ export function Footer() {
             <p className="text-white/70 text-sm leading-relaxed max-w-xs">
               We build the tools and operate the systems behind search, content, AI visibility, and digital growth.
             </p>
+            <address className="not-italic mt-5 text-white/70 text-sm leading-relaxed">
+              {COMPANY.legalName}
+              <br />
+              {COMPANY.address.street}
+              <br />
+              {COMPANY.address.city}, {COMPANY.address.region} {COMPANY.address.postalCode}
+              <br />
+              <a href={`tel:${COMPANY.phoneTel}`} className="hover:text-white transition-colors">{COMPANY.phoneDisplay}</a>
+              <br />
+              <a href={`mailto:${COMPANY.email}`} className="hover:text-white transition-colors">{COMPANY.email}</a>
+            </address>
           </div>
 
           {/* Apps Column */}
@@ -130,14 +142,14 @@ export function Footer() {
         {/* Bottom Row */}
         <div className="border-t border-white/10 pt-8 flex flex-col md:flex-row justify-between items-center gap-4">
           <p className="text-white/50 text-sm">
-            &copy; {new Date().getFullYear()} Xenco Labs. All rights reserved.
+            &copy; {new Date().getFullYear()} {COMPANY.legalName} All rights reserved.
           </p>
           <div className="flex items-center gap-6">
             <Link href="/privacy" className="text-white/50 hover:text-white/80 transition-colors text-sm">
-              Privacy
+              Privacy Policy
             </Link>
             <Link href="/terms" className="text-white/50 hover:text-white/80 transition-colors text-sm">
-              Terms
+              Terms and Conditions
             </Link>
           </div>
         </div>
