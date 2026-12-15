@@ -37,6 +37,8 @@ async function call<T>(cfg: HighLevelConfig, path: string, body: unknown): Promi
       Version: API_VERSION,
       Accept: 'application/json',
       'Content-Type': 'application/json',
+      // Cloudflare in front of the API rejects generic client signatures (error 1010).
+      'User-Agent': 'xencolabs-contact-form/1.0 (+https://xencolabs.com)',
     },
     body: JSON.stringify(body),
     signal: AbortSignal.timeout(TIMEOUT_MS),
