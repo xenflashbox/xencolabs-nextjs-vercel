@@ -39,3 +39,8 @@ GRANT SELECT, INSERT, UPDATE ON public.xl_contact_submissions TO xlfe_app;
 
 -- 2026-12-14.2: separate Terms & Conditions / Privacy Policy agreement checkbox (Twilio web-form example).
 ALTER TABLE public.xl_contact_submissions ADD COLUMN IF NOT EXISTS terms_accepted BOOLEAN NOT NULL DEFAULT FALSE;
+
+-- HighLevel (GHL) sync status per record: contact id on success, error text on failure.
+ALTER TABLE public.xl_contact_submissions ADD COLUMN IF NOT EXISTS ghl_contact_id TEXT;
+ALTER TABLE public.xl_contact_submissions ADD COLUMN IF NOT EXISTS ghl_synced_at TIMESTAMPTZ;
+ALTER TABLE public.xl_contact_submissions ADD COLUMN IF NOT EXISTS ghl_sync_error TEXT;

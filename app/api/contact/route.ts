@@ -6,6 +6,7 @@ import { MIN_SUBMIT_MS, normalizeEmail, verifyFormToken, verifyTurnstile } from 
 import { CONSENT_VERSION, MARKETING_SMS_CONSENT, TRANSACTIONAL_SMS_CONSENT } from '@/lib/legal/sms-consent';
 import { COMPANY } from '@/lib/legal/company';
 import { toE164US } from '@/lib/legal/phone';
+import { highLevelConfig, syncContactToHighLevel } from '@/lib/integrations/highlevel';
 
 /**
  * Contact form + SMS consent record (A2P 10DLC).
@@ -155,6 +156,34 @@ export async function POST(request: NextRequest) {
       { error: `We could not record your request. Please email ${COMPANY.email}.` },
       { status: 500 }
     );
+  }
+
+  // Sync to HighLevel. The consent record above is the system of record; the CRM copy is
+  // recorded on that row (contact id or error) so a failed sync is visible and retryable.
+  const sql = neon(databaseUrl);
+  const ghl = highLevelConfig();
+  if (!ghl) {
+    console.warn(`[contact] HighLevel not configured — record ${id} not synced`);
+    await sql`UPDATE public.xl_contact_submissions SET ghl_sync_error = 'not_configured' WHERE id = ${id}`.catch(() => {});
+  } else {
+    try {
+      const contactId = await syncContactToHighLevel(ghl, {
+        firstName: data.firstName,
+        lastName: data.lastName,
+        email: data.email,
+        phoneE164,
+        message: data.message,
+        smsTransactional: data.smsTransactional,
+        smsMarketing: data.smsMarketing,
+        consentVersion: CONSENT_VERSION,
+        recordId: id,
+      });
+      await sql`UPDATE public.xl_contact_submissions SET ghl_contact_id = ${contactId}, ghl_synced_at = NOW(), ghl_sync_error = NULL WHERE id = ${id}`;
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      console.error(`[contact] HighLevel sync failed for ${id}:`, msg);
+      await sql`UPDATE public.xl_contact_submissions SET ghl_sync_error = ${msg.slice(0, 500)} WHERE id = ${id}`.catch(() => {});
+    }
   }
 
   try {
