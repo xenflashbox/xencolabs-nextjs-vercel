@@ -36,3 +36,6 @@ CREATE INDEX IF NOT EXISTS xl_contact_submissions_phone_idx ON public.xl_contact
 CREATE INDEX IF NOT EXISTS xl_contact_submissions_email_idx ON public.xl_contact_submissions (email_normalized, created_at DESC);
 
 GRANT SELECT, INSERT, UPDATE ON public.xl_contact_submissions TO xlfe_app;
+
+-- 2026-12-14.2: separate Terms & Conditions / Privacy Policy agreement checkbox (Twilio web-form example).
+ALTER TABLE public.xl_contact_submissions ADD COLUMN IF NOT EXISTS terms_accepted BOOLEAN NOT NULL DEFAULT FALSE;

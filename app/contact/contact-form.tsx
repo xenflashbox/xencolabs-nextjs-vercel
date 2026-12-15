@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { SmsConsentFields } from '@/components/legal/sms-consent-fields';
+import { SmsConsentFields, SmsDisclosureNotice } from '@/components/legal/sms-consent-fields';
 import { MARKETING_SMS_CONSENT, TRANSACTIONAL_SMS_CONSENT } from '@/lib/legal/sms-consent';
 import { COMPANY } from '@/lib/legal/company';
 
@@ -21,6 +21,7 @@ export function ContactForm() {
   const [v, setV] = useState({ firstName: '', lastName: '', email: '', phone: '', message: '' });
   const [smsTransactional, setSmsTransactional] = useState(false);
   const [smsMarketing, setSmsMarketing] = useState(false);
+  const [termsAccepted, setTermsAccepted] = useState(false);
   const [status, setStatus] = useState<'idle' | 'submitting' | 'done' | 'error'>('idle');
   const [error, setError] = useState('');
   const formToken = useRef('');
@@ -93,6 +94,11 @@ export function ContactForm() {
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
+    if (!termsAccepted) {
+      setError('Please agree to the Terms & Conditions and Privacy Policy to submit.');
+      setStatus('error');
+      return;
+    }
     if (!verified) {
       setError('Please complete the verification check above the Submit button.');
       setStatus('error');
@@ -108,6 +114,7 @@ export function ContactForm() {
           ...v,
           smsTransactional,
           smsMarketing,
+          termsAccepted,
           pageUrl: window.location.pathname,
           formToken: formToken.current,
           turnstileToken: turnstileToken.current,
@@ -166,8 +173,11 @@ export function ContactForm() {
           <input id="c-email" name="email" type="email" autoComplete="email" required value={v.email} onChange={set('email')} className={field} />
         </div>
         <div>
-          <label htmlFor="c-phone" className={label}>Phone</label>
-          <input id="c-phone" name="phone" type="tel" autoComplete="tel" inputMode="tel" required placeholder="(555) 555-0123" value={v.phone} onChange={set('phone')} className={field} />
+          <label htmlFor="c-phone" className={label}>Mobile Phone Number</label>
+          <div className="relative">
+            <span className="pointer-events-none absolute inset-y-0 left-4 flex items-center text-base text-gray-500" aria-hidden>+1</span>
+            <input id="c-phone" name="phone" type="tel" autoComplete="tel-national" inputMode="tel" required placeholder="(555) 555-0123" value={v.phone} onChange={set('phone')} className={`${field} pl-11`} />
+          </div>
         </div>
         <div className="sm:col-span-2">
           <label htmlFor="c-message" className={label}>How can we help? <span className="font-normal text-gray-500">(optional)</span></label>
@@ -182,6 +192,8 @@ export function ContactForm() {
         marketingText={MARKETING_SMS_CONSENT}
         onTransactionalChange={setSmsTransactional}
         onMarketingChange={setSmsMarketing}
+        termsAccepted={termsAccepted}
+        onTermsChange={setTermsAccepted}
       />
 
       {TURNSTILE_SITE_KEY ? <div ref={turnstileEl} /> : null}
@@ -195,8 +207,10 @@ export function ContactForm() {
         disabled={status === 'submitting' || !verified}
         className="h-12 w-full rounded-lg bg-[var(--brand-primary)] text-base font-semibold text-white transition hover:bg-[var(--brand-primary-dark)] disabled:opacity-60"
       >
-        {status === 'submitting' ? 'Sending…' : verified ? 'Submit' : 'Complete the check above to submit'}
+        {status === 'submitting' ? 'Sending…' : verified ? 'Yes, Contact Me' : 'Complete the check above to submit'}
       </button>
+
+      <SmsDisclosureNotice supportEmail={COMPANY.email} />
     </form>
   );
 }

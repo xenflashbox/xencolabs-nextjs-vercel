@@ -10,7 +10,7 @@ import { COMPANY } from './company';
  * CONSENT_VERSION is stored with every consent record. Bump it whenever any text below
  * changes, so each stored opt-in can be matched to the exact words the person agreed to.
  */
-export const CONSENT_VERSION = '2026-12-14.1';
+export const CONSENT_VERSION = '2026-12-14.2';
 
 export const TRANSACTIONAL_SMS_CONSENT = `By checking this box, I consent to receive transactional and service-related SMS messages from ${COMPANY.legalName} including appointment reminders and confirmation, account notifications, customer support SMS and information related to services I have requested. Message frequency may vary. Message and data rates may apply. Reply HELP for help or STOP to opt out at any time.`;
 

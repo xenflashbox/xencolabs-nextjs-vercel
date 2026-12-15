@@ -27,6 +27,7 @@ const schema = z.object({
   message: z.string().trim().max(2000).optional().default(''),
   smsTransactional: z.boolean(),
   smsMarketing: z.boolean(),
+  termsAccepted: z.literal(true),
   pageUrl: z.string().max(500).optional(),
 });
 
@@ -87,7 +88,7 @@ export async function POST(request: NextRequest) {
   const parsed = schema.safeParse(body);
   if (!parsed.success) {
     return NextResponse.json(
-      { error: 'Please complete first name, last name, a valid email and a phone number.' },
+      { error: 'Please complete first name, last name, a valid email and a phone number, and agree to the Terms & Conditions and Privacy Policy.' },
       { status: 400 }
     );
   }
@@ -135,13 +136,13 @@ export async function POST(request: NextRequest) {
     const rows = (await sql`
       INSERT INTO public.xl_contact_submissions (
         first_name, last_name, email, email_normalized, phone_e164, phone_as_entered, message,
-        sms_transactional_consent, sms_marketing_consent, consent_version,
+        sms_transactional_consent, sms_marketing_consent, terms_accepted, consent_version,
         transactional_consent_text, marketing_consent_text,
         page_url, ip_address, user_agent, form_verified
       ) VALUES (
         ${data.firstName}, ${data.lastName}, ${data.email}, ${normalizeEmail(data.email)}, ${phoneE164}, ${data.phone},
         ${data.message || null},
-        ${data.smsTransactional}, ${data.smsMarketing}, ${CONSENT_VERSION},
+        ${data.smsTransactional}, ${data.smsMarketing}, ${data.termsAccepted}, ${CONSENT_VERSION},
         ${TRANSACTIONAL_SMS_CONSENT}, ${MARKETING_SMS_CONSENT},
         ${pageUrl}, ${ip}, ${request.headers.get('user-agent')}, ${formVerified}
       )
