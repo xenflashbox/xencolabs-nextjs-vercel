@@ -266,6 +266,22 @@ export default function PrivacyPage() {
           </P>
         </PolicySection>
 
+        <PolicySection title="11A. YouTube API Services">
+          <P>
+            {N} uses YouTube API Services to publish videos to, and read analytics for, YouTube channels that {N} owns
+            and operates. By using these features you agree to the{' '}
+            <A href="https://www.youtube.com/t/terms">YouTube Terms of Service</A>, and the{' '}
+            <A href="https://policies.google.com/privacy">Google Privacy Policy</A> applies.
+          </P>
+          <P>
+            We store only the video ID, title, URL, privacy status and publish time of our own uploads, and analytics
+            for our own channels. We do not access, collect or store data about other YouTube users or channels, and we
+            do not share YouTube data with third parties. You can revoke {N}&apos;s access to a YouTube account at any
+            time on the{' '}
+            <A href="https://security.google.com/settings/security/permissions">Google security settings page</A>.
+          </P>
+        </PolicySection>
+
         <PolicySection title="12. Changes to This Privacy Policy">
           <P>
             We may update this policy periodically. The latest version will always be available on our website with the
