@@ -142,7 +142,7 @@ export default function TermsPage() {
 
         <PolicySection title="Third-Party API Integrations">
           <P>
-            Our services may allow you to connect third-party accounts (such as Upwork, QuickBooks/Intuit, and others)
+            Our services may allow you to connect third-party accounts (such as Upwork, QuickBooks/Intuit, YouTube, and others)
             via OAuth or similar authorization mechanisms. By connecting a third-party account:
           </P>
           <List
@@ -168,6 +168,17 @@ export default function TermsPage() {
             Our QuickBooks integration provides business analytics and financial reporting features. You are responsible
             for ensuring the accuracy of your financial data and for compliance with any applicable financial
             regulations.
+          </P>
+          <PolicySub>YouTube API Services</PolicySub>
+          <P>
+            Some of our services use YouTube API Services to upload, publish and update videos, and to read analytics,
+            for YouTube channels connected to them. By using any feature of our services that uses YouTube API
+            Services, you agree to be bound by the{' '}
+            <A href="https://www.youtube.com/t/terms">YouTube Terms of Service</A>. Your use of those features is also
+            subject to the <A href="https://policies.google.com/privacy">Google Privacy Policy</A> and to our{' '}
+            <A href="/privacy">Privacy Policy</A>. You can revoke {N}&apos;s access to your YouTube data at any time on
+            the{' '}
+            <A href="https://security.google.com/settings/security/permissions">Google security settings page</A>.
           </P>
           <PolicySub>Data Usage &amp; Limitations</PolicySub>
           <P>
